@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description"
-        content="Teaching Robots to Grasp Unknown Objects using Foundation Models and Quality-Diversity Algorithms.">
-  <meta name="keywords" content="robotic grasping, foundation models, quality-diversity, unknown objects, mesh estimation">
+        content="A modular architecture that learns to grasp a previously unseen object from a single stereo image pair and a text prompt in about six minutes, using foundation models and quality-diversity algorithms.">
+  <meta name="keywords" content="grasping unknown objects, foundation models, quality-diversity, grasp synthesis, SAM 3D, SAM-6D, QD-Grasp 2">
   <title>Teaching Robots to Grasp Unknown Objects using Foundation Models and Quality-Diversity Algorithms</title>
 
   <link rel="icon" type="image/svg+xml" href="./static/images/sorbonne-university.svg">
@@ -31,8 +31,14 @@
             <span class="author-block">Mahdi Khoramshahi,</span>
             <span class="author-block">Stéphane Doncieux</span>
           </div>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">Sorbonne Université</span>
+          <div class="is-size-6 publication-affiliation">
+            Institut des Systèmes Intelligents et de Robotique (ISIR), Sorbonne Université, Paris, France
+          </div>
+
+          <div class="publication-links">
+            <!-- <a href="./static/paper.pdf" class="button is-rounded is-dark">Paper</a> -->
+            <a href="https://github.com/AleTarsi/qdgrasp2" class="button is-rounded is-dark">Code: QD-Grasp 2</a>
+            <a href="https://github.com/AleTarsi/ope" class="button is-rounded is-dark">Code: Pose Estimation</a>
           </div>
         </div>
       </div>
@@ -46,6 +52,11 @@
       <video id="overview" autoplay controls muted loop playsinline width="100%">
         <source src="./static/videos/overview.mp4" type="video/mp4">
       </video>
+      <div class="highlights">
+        <div><span class="highlight-value">92.8%</span><span class="highlight-label">success rate</span></div>
+        <div><span class="highlight-value">30/30</span><span class="highlight-label">objects learned</span></div>
+        <div><span class="highlight-value">~6 min</span><span class="highlight-label">to learn a new object</span></div>
+      </div>
     </div>
   </div>
 </section>
@@ -53,15 +64,61 @@
 <section class="section">
   <div class="container is-max-desktop">
 
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Grasping novel objects typically requires large training datasets, careful tuning, and
+            expert knowledge. We present a modular architecture that learns to grasp a previously
+            unseen object autonomously, from a single stereo image pair and a text prompt, in about
+            six minutes. Once a novel object is placed in front of the robot, the system leverages
+            foundation models and quality-diversity algorithms to learn to grasp it. Foundation
+            models handle perception: SAM&nbsp;3 segments the target object, SAM&nbsp;3D reconstructs
+            its mesh, and SAM-6D estimates its pose. For grasp generation, we introduce
+            QD-Grasp&nbsp;2, a quality-diversity algorithm that generates a large, diverse set of
+            high-quality grasps in simulation. The object’s mesh, the object templates for coarse
+            pose estimation and the grasp candidates are generated offline. At inference, the system
+            estimates the object pose, ranks the candidate grasps, and computes and executes the best
+            collision-free grasp trajectory. The proposed approach was tested on 30 objects and
+            achieved a success rate of 92.8%.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Method</h2>
+        <figure class="figure">
+          <img class="figure-plain" src="./static/images/pipeline.png"
+               alt="Pipeline diagram. Offline: SAM 3D reconstructs the object mesh from RGB and mask, the mesh is scaled with depth, QD-Grasp 2 generates grasp candidates, and SAM-6D templates are rendered. Online: Fast-FoundationStereo estimates depth, SAM 3 segments the object from a text prompt, SAM-6D estimates its pose, and motion planning selects and executes a collision-free grasp.">
+          <figcaption class="has-text-justified">
+            The system takes a text prompt and a stereo image pair as input.
+            <strong class="offline">Offline</strong>, SAM&nbsp;3D reconstructs the object mesh,
+            which is scaled using the depth image; QD-Grasp&nbsp;2 then generates an object-specific
+            archive of grasp candidates, and object pose templates are rendered for SAM-6D’s coarse
+            pose estimation.
+            <strong class="online">Online</strong>, Fast-FoundationStereo estimates depth from the
+            stereo images, SAM&nbsp;3 segments the target object, and SAM-6D estimates its pose.
+            Finally, the motion planning module ranks the grasp candidates, generates robot
+            trajectories, checks them for collisions, and sends the result to the robot.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+
     <!-- Mesh estimation. -->
     <div class="columns is-centered has-text-centered">
       <div class="column">
         <h2 class="title is-3">Real Objects vs. Estimated Meshes</h2>
         <figure class="figure">
           <img src="./static/images/compare_manual.jpg"
-               alt="Left: photo of the real objects. Right: the corresponding estimated meshes.">
+               alt="Left: photo of the 30 real test objects. Right: rendering of the corresponding estimated meshes.">
           <figcaption class="figure-labels">
-            <span><strong>Left:</strong> real objects</span>
+            <span><strong>Left:</strong> the 30 real objects</span>
             <span><strong>Right:</strong> estimated meshes</span>
           </figcaption>
         </figure>
@@ -75,11 +132,60 @@
         <figure class="figure">
           <img src="./static/images/setup.png"
                alt="Franka Emika Panda arm with a wrist-mounted RealSense D435i camera picking a target object from the workspace and placing it in the target location.">
-          <figcaption>
-            A Franka Emika Panda arm with a wrist-mounted RealSense D435i camera picks the target
-            object from the workspace and places it in the target location.
+          <figcaption class="has-text-justified">
+            After the offline learning phase, the robot observes the scene with a camera mounted on
+            its wrist, detects the target object, grasps it, and drops it into the target location.
+            In the presence of clutter, the robot finds a grasping trajectory that avoids the
+            obstacles in the workspace.
           </figcaption>
         </figure>
+      </div>
+    </div>
+
+    <!-- Results. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column">
+        <h2 class="title is-3">Results</h2>
+        <p class="content">Grasp results on 30 objects, 20 attempts per object.</p>
+        <div class="table-container">
+          <table class="table is-narrow is-hoverable is-fullwidth results-table">
+            <thead>
+              <tr><th>ID</th><th>Object</th><th>SR</th><th>ID</th><th>Object</th><th>SR</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>00</td><td>Tape</td><td>20/20</td><td>15</td><td>Battery</td><td>20/20</td></tr>
+              <tr><td>01</td><td>Blue 3-Hole Part</td><td>20/20</td><td>16</td><td>Banana</td><td>20/20</td></tr>
+              <tr><td>02</td><td>White Clip</td><td>19/20</td><td>17</td><td>Red Bottle</td><td>20/20</td></tr>
+              <tr><td>03</td><td>Marker</td><td>16/20</td><td>18</td><td>Apple</td><td>17/20</td></tr>
+              <tr><td>04</td><td>Lego Part</td><td>19/20</td><td>19</td><td>Transp. Bottle</td><td>19/20</td></tr>
+              <tr><td>05</td><td>Clamp</td><td>19/20</td><td>20</td><td>Earmuffs†</td><td>19/20</td></tr>
+              <tr><td>06</td><td>Screwdriver</td><td>20/20</td><td>21</td><td>Mug</td><td>15/20</td></tr>
+              <tr><td>07</td><td>Glue Tube</td><td>18/20</td><td>22</td><td>Mech. Part†</td><td>18/20</td></tr>
+              <tr><td>08</td><td>Charger</td><td>19/20</td><td>23</td><td>Alum. Bracket</td><td>20/20</td></tr>
+              <tr><td>09</td><td>Toy Car</td><td>19/20</td><td>24</td><td>Alum. Bar</td><td>20/20</td></tr>
+              <tr><td>10</td><td>Black L-Shaped Part</td><td>20/20</td><td>25</td><td>Hammer†</td><td>16/20</td></tr>
+              <tr><td>11</td><td>Rubik’s Cube</td><td>17/20</td><td>26</td><td>Sponge</td><td>19/20</td></tr>
+              <tr><td>12</td><td>Power Drill</td><td>19/20</td><td>27</td><td>U-Shaped Part</td><td>17/20</td></tr>
+              <tr><td>13</td><td>Tripod</td><td>19/20</td><td>28</td><td>Spatula</td><td>17/20</td></tr>
+              <tr><td>14</td><td>Tennis Ball</td><td>20/20</td><td>29</td><td>Glove†</td><td>16/20</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <table class="table is-narrow summary-table">
+          <thead>
+            <tr><th>Metric</th><th>Score</th><th>Score [%]</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Number of objects learned to grasp</td><td>30/30</td><td>100.0%</td></tr>
+            <tr><td>Success rate on all objects</td><td>557/600</td><td>92.8%</td></tr>
+          </tbody>
+        </table>
+        <p class="table-note">
+          SR: success rate, the share of attempts in which the object was grasped and released at
+          the target location. Objects are tested with UMI fingers unless marked with †;
+          objects marked with † are tested with the default Franka Hand fingers.
+        </p>
       </div>
     </div>
 

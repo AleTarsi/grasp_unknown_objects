@@ -64,3 +64,80 @@ body {
   height: 64px;
   margin-bottom: 1rem;
 }
+
+.publication-affiliation {
+  margin-top: 0.5rem;
+  color: #4a4a4a;
+}
+
+.publication-links {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.highlights {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.highlights > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.highlight-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #263068;
+  line-height: 1.2;
+}
+
+.highlight-label {
+  color: #4a4a4a;
+}
+
+.figure img.figure-plain {
+  border-radius: 0;
+}
+
+.offline { color: #1a73e8; }
+.online  { color: #e69500; }
+
+.results-table td:nth-child(3),
+.results-table th:nth-child(3) {
+  border-right: 2px solid #dbdbdb;
+}
+
+.results-table td:nth-child(3n),
+.results-table th:nth-child(3n),
+.results-table td:nth-child(3n+1),
+.results-table th:nth-child(3n+1) {
+  white-space: nowrap;
+}
+
+.results-table th,
+.results-table td {
+  text-align: left !important;
+}
+
+.summary-table {
+  margin: 1.5rem auto 0;
+}
+
+.summary-table th,
+.summary-table td {
+  text-align: left !important;
+}
+
+.table-note {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: #4a4a4a;
+}
