@@ -141,3 +141,8 @@ body {
   font-size: 0.9rem;
   color: #4a4a4a;
 }
+
+.figure-video {
+  display: block;
+  border-radius: 10px;
+}
