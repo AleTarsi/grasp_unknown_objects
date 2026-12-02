@@ -146,3 +146,9 @@ body {
   display: block;
   border-radius: 10px;
 }
+
+.video-caption {
+  margin-top: 0.5rem;
+  text-align: center;
+  color: #4a4a4a;
+}
