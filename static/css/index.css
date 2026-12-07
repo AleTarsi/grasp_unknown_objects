@@ -78,6 +78,10 @@ body {
   gap: 0.5rem;
 }
 
+.publication-links-row {
+  margin-top: 0.5rem;
+}
+
 .highlights {
   display: flex;
   justify-content: center;
